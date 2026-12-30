@@ -319,7 +319,10 @@ body.use-cursor, body.use-cursor a, body.use-cursor button { cursor: none; }
 
 /* Hero canvas */
 .hero-canvas { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .9; }
-.hero .wrap, .hero .scroll-cue { position: relative; z-index: 2; }
+.hero .wrap { position: relative; z-index: 2; }
+.hero .scroll-cue { z-index: 2; }
+/* Not enough room below the buttons on short screens */
+@media (max-height: 760px) { .hero .scroll-cue { display: none; } }
 
 /* ============================================================
    MARQUEE
@@ -733,7 +736,7 @@ body.modal-open { overflow: hidden; }
   .brand .bname small { display: none; }
   .about-stats { gap: 22px; }
   .hero-cta { width: 100%; }
-  .hero-cta .btn { flex: 1; justify-content: center; }
+  .hero-cta .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding-inline: 20px; }
   .md-actions .btn, .md-actions { width: 100%; }
   .md-actions .btn { justify-content: center; }
   .projects-grid { grid-template-columns: 1fr; }
