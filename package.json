@@ -14,7 +14,12 @@
     "type": "git",
     "url": "git+https://github.com/Chamara-Dilshan/portfolio-website.git"
   },
-  "keywords": ["portfolio", "react", "vite", "tailwindcss"],
+  "keywords": [
+    "portfolio",
+    "react",
+    "vite",
+    "tailwindcss"
+  ],
   "author": "Chamara Dilshan",
   "license": "ISC",
   "bugs": {
@@ -22,29 +27,28 @@
   },
   "homepage": "https://github.com/Chamara-Dilshan/portfolio-website#readme",
   "dependencies": {
+    "gray-matter": "^4.0.3",
+    "nodemailer": "^8.0.11",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.22.0",
-    "react-markdown": "^9.0.1",
-    "remark-gfm": "^4.0.0",
-    "react-syntax-highlighter": "^15.5.0",
     "react-hook-form": "^7.50.0",
-    "framer-motion": "^11.0.0",
-    "react-icons": "^5.0.1",
-    "gray-matter": "^4.0.3"
+    "react-markdown": "^9.0.1",
+    "react-router-dom": "^6.22.0",
+    "react-syntax-highlighter": "^15.5.0",
+    "remark-gfm": "^4.0.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.2.1",
-    "vite": "^5.1.0",
-    "tailwindcss": "^3.4.1",
-    "postcss": "^8.4.35",
-    "autoprefixer": "^10.4.17",
     "@tailwindcss/typography": "^0.5.10",
+    "@types/react": "^18.2.55",
+    "@types/react-dom": "^18.2.19",
+    "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.17",
     "eslint": "^8.56.0",
     "eslint-plugin-react": "^7.33.2",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
-    "@types/react": "^18.2.55",
-    "@types/react-dom": "^18.2.19"
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "vite": "^5.1.0"
   }
 }
