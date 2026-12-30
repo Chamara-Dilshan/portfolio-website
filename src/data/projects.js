@@ -1,7 +1,7 @@
 export const projects = [
   {
     id: 1,
-    image: '/projects/prime-wear.png',
+    image: '/projects/prime-wear.webp',
     glyph: 'PW',
     bg: 'linear-gradient(135deg,#3b4bdb,#2f86ff)',
     featured: true,
@@ -22,7 +22,7 @@ export const projects = [
   },
   {
     id: 2,
-    image: '/projects/prod-sync.png',
+    image: '/projects/prod-sync.webp',
     glyph: 'PS',
     bg: 'linear-gradient(135deg,#7c3aed,#db2f9e)',
     featured: true,
@@ -42,7 +42,7 @@ export const projects = [
   },
   {
     id: 3,
-    image: '/projects/whatsapp-bot.png',
+    image: '/projects/whatsapp-bot.webp',
     glyph: 'WB',
     bg: 'linear-gradient(135deg,#0c8f5a,#22c1a6)',
     featured: true,
@@ -62,7 +62,7 @@ export const projects = [
   },
   {
     id: 4,
-    image: '/projects/plant-disease.png',
+    image: '/projects/plant-disease.webp',
     glyph: 'PD',
     bg: 'linear-gradient(135deg,#15803d,#a3e635)',
     year: '2024',
@@ -81,7 +81,7 @@ export const projects = [
   },
   {
     id: 5,
-    image: '/projects/pos-system.png',
+    image: '/projects/pos-system.webp',
     glyph: 'POS',
     bg: 'linear-gradient(135deg,#d97706,#f59e0b)',
     year: '2024',
@@ -100,7 +100,7 @@ export const projects = [
   },
   {
     id: 6,
-    image: '/projects/car-rental.png',
+    image: '/projects/car-rental.webp',
     glyph: 'CR',
     bg: 'linear-gradient(135deg,#334155,#0ea5b7)',
     year: '2023',
@@ -119,7 +119,7 @@ export const projects = [
   },
   {
     id: 7,
-    image: '/projects/hotel-booking.png',
+    image: '/projects/hotel-booking.webp',
     glyph: 'HB',
     bg: 'linear-gradient(135deg,#1d4ed8,#38bdf8)',
     year: '2023',
@@ -138,7 +138,7 @@ export const projects = [
   },
   {
     id: 8,
-    image: '/projects/e-commerce.png',
+    image: '/projects/e-commerce.webp',
     glyph: 'EC',
     bg: 'linear-gradient(135deg,#be185d,#fb7185)',
     year: '2023',

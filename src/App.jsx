@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home'
 import BlogList from './pages/BlogList'
-import BlogPost from './pages/BlogPost'
 import NotFound from './pages/NotFound'
 import Preloader from './components/ui/Preloader'
 import ScrollToTop from './components/ui/ScrollToTop'
+
+/* Loaded on demand: the markdown renderer and code highlighter are large */
+const BlogPost = lazy(() => import('./pages/BlogPost'))
 
 /* ---- Global effects: scroll progress, reveal, cursor, split titles ---- */
 const useGlobalEffects = () => {
@@ -122,12 +124,14 @@ function App() {
 
       <Header />
       <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/blog" element={<BlogList />} />
-          <Route path="/blog/:slug" element={<BlogPost />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<div className="blog-post-page" style={{ minHeight: '100vh' }} />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/blog" element={<BlogList />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </main>
       <Footer />
       <ScrollToTop />
