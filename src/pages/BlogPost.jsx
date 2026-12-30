@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
 import { blogPosts } from '../data/blogPosts'
+import usePageMeta from '../hooks/usePageMeta'
 
 const ArrowLeftIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -24,6 +25,7 @@ const ClockIcon = () => (
 const BlogPost = () => {
   const { slug } = useParams()
   const post = blogPosts.find(p => p.slug === slug)
+  usePageMeta(post?.title ?? 'Post not found', post?.excerpt)
 
   if (!post) {
     return (
