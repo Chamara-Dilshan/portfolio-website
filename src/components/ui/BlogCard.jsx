@@ -1,45 +1,39 @@
 import { Link } from 'react-router-dom'
-import { FaCalendarAlt, FaClock } from 'react-icons/fa'
+
+const CalIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+  </svg>
+)
+const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+  </svg>
+)
+const ArrowIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+)
 
 const BlogCard = ({ post }) => {
   const { slug, title, date, excerpt, tags, readingTime } = post
 
   return (
-    <Link to={`/blog/${slug}`} className="card overflow-hidden group block">
-      <div className="p-6">
-        {/* Tags */}
-        <div className="flex flex-wrap gap-2 mb-3">
-          {tags?.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="px-2 py-1 bg-primary-50 text-primary-600 text-xs rounded-md font-medium"
-            >
-              {tag}
-            </span>
-          ))}
+    <Link to={`/blog/${slug}`} className="blog-card reveal">
+      <div className="bc-tags">
+        {tags?.slice(0, 3).map(tag => (
+          <span key={tag} className="chip">{tag}</span>
+        ))}
+      </div>
+      <h3 className="bc-title">{title}</h3>
+      <p className="bc-excerpt">{excerpt}</p>
+      <div className="bc-footer">
+        <div className="bc-meta">
+          <span><CalIcon />{date}</span>
+          {readingTime && <span><ClockIcon />{readingTime} min read</span>}
         </div>
-
-        {/* Title */}
-        <h3 className="font-semibold text-lg text-dark-800 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">
-          {title}
-        </h3>
-
-        {/* Excerpt */}
-        <p className="text-dark-500 text-sm mb-4 line-clamp-3">{excerpt}</p>
-
-        {/* Meta */}
-        <div className="flex items-center gap-4 text-sm text-dark-400">
-          <div className="flex items-center gap-1">
-            <FaCalendarAlt size={12} />
-            <span>{date}</span>
-          </div>
-          {readingTime && (
-            <div className="flex items-center gap-1">
-              <FaClock size={12} />
-              <span>{readingTime} min read</span>
-            </div>
-          )}
-        </div>
+        <span className="bc-read">Read <ArrowIcon /></span>
       </div>
     </Link>
   )

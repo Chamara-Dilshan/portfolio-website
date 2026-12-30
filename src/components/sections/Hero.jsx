@@ -1,125 +1,191 @@
-import { motion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+
+const ArrowIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </svg>
+)
 
 const Hero = () => {
+  const canvasRef = useRef(null)
+  const heroRef = useRef(null)
+  const typeRef = useRef(null)
+
+  /* ---- Constellation canvas ---- */
+  useEffect(() => {
+    const cv = canvasRef.current
+    const hero = heroRef.current
+    if (!cv || !hero) return
+    const ctx = cv.getContext('2d')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return
+
+    let pts = [], mouse = { x: -999, y: -999 }, raf
+    let w, h, dpr
+
+    const accent = () => (getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb') || '47,134,255').trim()
+
+    const resize = () => {
+      const r = hero.getBoundingClientRect()
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      w = r.width; h = r.height
+      cv.width = w * dpr; cv.height = h * dpr
+      cv.style.width = w + 'px'; cv.style.height = h + 'px'
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      const count = Math.min(72, Math.round(w * h / 19000))
+      pts = Array.from({ length: count }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
+        r: Math.random() * 1.6 + .6
+      }))
+    }
+
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h)
+      const rgb = accent()
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy
+        if (p.x < 0 || p.x > w) p.vx *= -1
+        if (p.y < 0 || p.y > h) p.vy *= -1
+        const dx = p.x - mouse.x, dy = p.y - mouse.y
+        const dm = Math.hypot(dx, dy)
+        const near = dm < 150
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, near ? p.r + 1.1 : p.r, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(${rgb},${near ? .9 : .4})`
+        ctx.fill()
+        if (near) {
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y)
+          ctx.strokeStyle = `rgba(${rgb},${.5 * (1 - dm / 150)})`
+          ctx.lineWidth = 1; ctx.stroke()
+        }
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i], b = pts[j]
+          const d = Math.hypot(a.x - b.x, a.y - b.y)
+          if (d < 116) {
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y)
+            ctx.strokeStyle = `rgba(${rgb},${.13 * (1 - d / 116)})`
+            ctx.lineWidth = 1; ctx.stroke()
+          }
+        }
+      }
+      raf = requestAnimationFrame(frame)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    hero.addEventListener('pointermove', e => {
+      const r = cv.getBoundingClientRect()
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top
+    })
+    hero.addEventListener('pointerleave', () => { mouse.x = -999; mouse.y = -999 })
+    frame()
+
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+
+  /* ---- Hero entrance + typewriter ---- */
+  useEffect(() => {
+    const hero = heroRef.current
+    if (!hero) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let started = false
+    let stopType = null
+
+    const run = () => {
+      if (started) return
+      started = true
+      clearTimeout(fallback)
+      if (!reduce) {
+        hero.classList.add('animate')
+        requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('loaded')))
+        setTimeout(() => hero.classList.add('loaded'), 160)
+      }
+      stopType = startType()
+    }
+
+    const onReady = () => run()
+    document.addEventListener('pf:ready', onReady)
+    const fallback = setTimeout(run, 3600)
+    if (!document.getElementById('pf-preloader')) run()
+
+    function startType() {
+      const el = typeRef.current
+      if (!el || reduce) return () => {}
+      const words = ['Software Engineer', 'Full-Stack Developer', 'Problem Solver', 'IT Consultant']
+      let wi = 0, ci = 0, deleting = false, tid
+      function tick() {
+        const w = words[wi]
+        el.textContent = w.slice(0, ci)
+        if (!deleting && ci < w.length) { ci++; tid = setTimeout(tick, 70) }
+        else if (!deleting && ci === w.length) { deleting = true; tid = setTimeout(tick, 1500) }
+        else if (deleting && ci > 0) { ci--; tid = setTimeout(tick, 36) }
+        else { deleting = false; wi = (wi + 1) % words.length; tid = setTimeout(tick, 320) }
+      }
+      tid = setTimeout(tick, 900)
+      return () => clearTimeout(tid)
+    }
+
+    return () => {
+      document.removeEventListener('pf:ready', onReady)
+      clearTimeout(fallback)
+      if (stopType) stopType()
+    }
+  }, [])
+
   return (
-    <section className="min-h-screen w-full flex items-center justify-center relative overflow-hidden">
-      <div className="container-custom text-center relative z-10 py-20">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-gradient-to-r from-accent-400/10 to-primary-500/10 border border-accent-400/20 rounded-full backdrop-blur-sm"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-accent-500"></span>
-            </span>
-            <span className="text-sm font-semibold text-primary-600">Available for opportunities</span>
-          </motion.div>
+    <section id="home" className="hero" ref={heroRef}>
+      <canvas className="hero-canvas" ref={canvasRef} aria-hidden="true" />
 
-          {/* Main Heading */}
-          <motion.h1
-            className="heading-1 mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-          >
-            <span className="text-secondary-500">Hi, I'm </span>
-            <span className="text-gradient">Chamara Dilshan</span>
-          </motion.h1>
-
-          {/* Subtitle */}
-          <motion.h2
-            className="heading-3 mb-6 text-neutral-700 max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-          >
-            Software Engineer
-          </motion.h2>
-
-          {/* Description */}
-          <motion.p
-            className="text-lg text-neutral-600 mb-10 max-w-2xl mx-auto leading-relaxed"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-          >
-            I provide reliable IT solutions and develop modern, scalable software applications
-            focused on performance, usability, and real-world problem solving.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
-          >
-            <a href="#projects" className="btn-accent group">
-              View My Work
-              <svg className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
-            </a>
-            <a href="#contact" className="btn-outline">
-              Get In Touch
-            </a>
-          </motion.div>
-        </motion.div>
+      {/* Rotating availability seal */}
+      <div className="seal" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <defs><path id="sealPath" d="M50,50 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0" /></defs>
+          <text><textPath href="#sealPath" startOffset="0">AVAILABLE FOR WORK • OPEN TO OPPORTUNITIES • </textPath></text>
+        </svg>
+        <span className="seal-core">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 17 17 7M8 7h9v9"/>
+          </svg>
+        </span>
       </div>
 
-      {/* Enhanced Background with Brand Colors */}
-      <div className="absolute inset-0 -z-10">
-        {/* Gradient Orbs */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.2 }}
-          className="absolute top-20 -left-20 w-[500px] h-[500px] rounded-full opacity-20"
-          style={{
-            background: 'radial-gradient(circle, rgba(56, 189, 248, 0.4) 0%, transparent 70%)',
-            filter: 'blur(60px)',
-          }}
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.4 }}
-          className="absolute top-40 right-0 w-[600px] h-[600px] rounded-full opacity-15"
-          style={{
-            background: 'radial-gradient(circle, rgba(30, 79, 122, 0.5) 0%, transparent 70%)',
-            filter: 'blur(80px)',
-          }}
-        />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.6 }}
-          className="absolute bottom-20 left-1/3 w-[400px] h-[400px] rounded-full opacity-20"
-          style={{
-            background: 'radial-gradient(circle, rgba(56, 189, 248, 0.3) 0%, transparent 70%)',
-            filter: 'blur(70px)',
-          }}
-        />
+      <div className="wrap hero-inner">
+        <span className="eyebrow fade-up d1">Hi there, I'm</span>
+        <h1>
+          <span className="line"><span>Chamara</span></span>
+          <span className="line"><span className="grad">Dilshan</span></span>
+        </h1>
+        <p className="role fade-up d2">
+          <span ref={typeRef}>Software Engineer</span>
+          <span className="cursor-blink">|</span>
+        </p>
+        <p className="hero-lead fade-up d3">
+          I provide reliable IT solutions and build modern, scalable software focused on performance, usability, and solving real-world problems.
+        </p>
+        <div className="hero-cta fade-up d4">
+          <a href="#projects" className="btn btn-primary" onClick={e => { e.preventDefault(); document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' }) }}>
+            View My Work <ArrowIcon />
+          </a>
+          <a href="#contact" className="btn btn-ghost" onClick={e => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }) }}>
+            Get In Touch
+          </a>
+          <span className="status-pill" style={{ marginLeft: '6px' }}>
+            <span className="status-dot" />
+            Available for opportunities
+          </span>
+        </div>
+      </div>
 
-        {/* Grid Pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `
-              linear-gradient(rgba(30, 79, 122, 0.5) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(30, 79, 122, 0.5) 1px, transparent 1px)
-            `,
-            backgroundSize: '50px 50px',
-          }}
-        />
+      <div className="scroll-cue" aria-hidden="true">
+        <span className="mouse" />
+        Scroll
       </div>
     </section>
   )
