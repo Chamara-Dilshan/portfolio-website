@@ -1,227 +1,123 @@
 import { useState } from 'react'
-import { useInView } from 'framer-motion'
-import { useRef } from 'react'
-import { useForm } from 'react-hook-form'
-import { FaEnvelope, FaMapMarkerAlt, FaPaperPlane } from 'react-icons/fa'
+
+const EmailIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+  </svg>
+)
+const PinIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>
+  </svg>
+)
+const SendIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+  </svg>
+)
+const GitHubIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5 3.9-1.4 6.8-5.2 6.8-9.7C22 6.6 17.5 2 12 2z"/>
+  </svg>
+)
+const LinkedInIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.3 18.3v-7H6v7h2.3zM7.1 10.3a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zM18 18.3v-3.8c0-2-.4-3.6-2.8-3.6-1.1 0-1.9.6-2.2 1.2h-.1v-1H10.7v7H13v-3.5c0-.9.2-1.8 1.3-1.8s1.4 1.1 1.4 1.9v3.4H18z"/>
+  </svg>
+)
 
 const Contact = () => {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState(null)
+  const [status, setStatus] = useState('idle') // idle | sending | ok | error
+  const [errMsg, setErrMsg] = useState('')
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm({
-    mode: 'onSubmit',
-    reValidateMode: 'onChange',
-  })
+  const handleSubmit = async e => {
+    e.preventDefault()
+    const form = e.target
+    const data = {
+      name: form['cf-name'].value.trim(),
+      email: form['cf-email'].value.trim(),
+      message: form['cf-msg'].value.trim(),
+    }
 
-  const onSubmit = async (data) => {
-    setIsSubmitting(true)
-    setSubmitStatus(null)
+    setStatus('sending')
+    setErrMsg('')
 
     try {
-      const formData = new FormData()
-      formData.append('access_key', '7215dd3d-2333-44d3-a7c5-c69b9e3b92cc')
-      formData.append('name', data.name)
-      formData.append('email', data.email)
-      formData.append('message', data.message)
-      formData.append('subject', `Portfolio Contact from ${data.name}`)
-
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
       })
-
-      const result = await response.json()
-
-      if (result.success) {
-        setSubmitStatus('success')
-        reset()
-        setTimeout(() => setSubmitStatus(null), 5000)
-      } else {
-        setSubmitStatus('error')
-      }
-    } catch {
-      setSubmitStatus('error')
-    } finally {
-      setIsSubmitting(false)
+      const json = await res.json()
+      if (!res.ok) throw new Error(json.error || 'Something went wrong.')
+      setStatus('ok')
+      form.reset()
+      setTimeout(() => setStatus('idle'), 7000)
+    } catch (err) {
+      setErrMsg(err.message)
+      setStatus('error')
     }
   }
 
   return (
-    <section id="contact" className="section-padding">
-      <div className="container-custom">
-        <div
-          ref={ref}
-          className={`transition-all duration-600 ${
-            isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
-          <h2 className="heading-2 text-center mb-4 text-secondary-500">
-            Get In <span className="text-gradient">Touch</span>
-          </h2>
+    <section id="contact" className="section">
+      <div className="wrap">
+        <div className="section-head center reveal">
+          <span className="eyebrow">Say hello</span>
+          <h2 className="section-title">Get In <span className="grad">Touch</span></h2>
+          <p className="section-sub">Have a project in mind or want to collaborate? I'm always open to discussing new opportunities.</p>
+        </div>
 
-          <p className="text-neutral-600 text-center mb-12 max-w-2xl mx-auto text-lg">
-            Have a project in mind or want to collaborate? Feel free to reach out.
-            I'm always open to discussing new opportunities.
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-12">
-            {/* Contact Info */}
-            <div>
-              <h3 className="heading-3 mb-6 text-secondary-500">Let's talk</h3>
-
-              <div className="space-y-5 mb-8">
-                <div className="flex items-center gap-4 group">
-                  <div className="p-4 bg-gradient-to-br from-accent-400 to-accent-500 rounded-xl text-white shadow-lg group-hover:shadow-accent-500/30 group-hover:scale-110 transition-all duration-300">
-                    <FaEnvelope size={20} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-neutral-500 font-semibold mb-1">Email</p>
-                    <a
-                      href="mailto:chamaradilshan.dev@gmail.com"
-                      className="text-secondary-500 hover:text-accent-500 transition-colors font-medium"
-                    >
-                      chamaradilshan.dev@gmail.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 group">
-                  <div className="p-4 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl text-white shadow-lg group-hover:shadow-primary-500/30 group-hover:scale-110 transition-all duration-300">
-                    <FaMapMarkerAlt size={20} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-neutral-500 font-semibold mb-1">Location</p>
-                    <p className="text-secondary-500 font-medium">Sri Lanka</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-5 bg-gradient-to-br from-accent-50 to-primary-50 rounded-2xl border border-accent-200/50">
-                <p className="text-neutral-700 leading-relaxed">
-                  I'm currently available for freelance work and full-time
-                  opportunities. If you have a project that needs some creative
-                  touch, I'd love to hear about it!
-                </p>
+        <div className="contact-grid">
+          <div className="contact-info reveal">
+            <h3>Let's talk</h3>
+            <div className="contact-item">
+              <span className="ico a"><EmailIcon /></span>
+              <div>
+                <div className="lbl">Email</div>
+                <div className="val">chamaradilshan.dev@gmail.com</div>
               </div>
             </div>
-
-            {/* Contact Form */}
-            <div className="card p-6">
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                <div>
-                  <label htmlFor="name" className="label">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    className={`input ${errors.name ? 'border-red-500' : ''}`}
-                    placeholder="Your name"
-                    autoComplete="name"
-                    disabled={isSubmitting}
-                    {...register('name', { required: 'Name is required' })}
-                  />
-                  {errors.name && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.name.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="email" className="label">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    className={`input ${errors.email ? 'border-red-500' : ''}`}
-                    placeholder="your@email.com"
-                    autoComplete="email"
-                    disabled={isSubmitting}
-                    {...register('email', {
-                      required: 'Email is required',
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email address',
-                      },
-                    })}
-                  />
-                  {errors.email && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.email.message}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="label">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={4}
-                    className={`input resize-none ${
-                      errors.message ? 'border-red-500' : ''
-                    }`}
-                    placeholder="Your message..."
-                    disabled={isSubmitting}
-                    {...register('message', {
-                      required: 'Message is required',
-                      minLength: {
-                        value: 10,
-                        message: 'Message must be at least 10 characters',
-                      },
-                    })}
-                  />
-                  {errors.message && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.message.message}
-                    </p>
-                  )}
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="btn-accent w-full disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      Sending...
-                    </span>
-                  ) : (
-                    <>
-                      Send Message <FaPaperPlane className="ml-2" />
-                    </>
-                  )}
-                </button>
-
-                {submitStatus === 'success' && (
-                  <div className="p-4 bg-green-50 border border-green-200 rounded-xl text-green-700 text-center font-medium">
-                    ✓ Message sent successfully!
-                  </div>
-                )}
-
-                {submitStatus === 'error' && (
-                  <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-center font-medium">
-                    ✗ Something went wrong. Please try again.
-                  </div>
-                )}
-              </form>
+            <div className="contact-item">
+              <span className="ico b"><PinIcon /></span>
+              <div>
+                <div className="lbl">Location</div>
+                <div className="val">Sri Lanka</div>
+              </div>
+            </div>
+            <div className="contact-note">
+              I'm currently available for freelance work and full-time opportunities. If you have a project that needs a creative, dependable engineer — I'd love to hear about it.
+            </div>
+            <div className="socials reveal" style={{ marginTop: '24px' }}>
+              <a href="https://github.com/Chamara-Dilshan" target="_blank" rel="noopener" aria-label="GitHub"><GitHubIcon /></a>
+              <a href="https://linkedin.com/in/chamara-dilshan" target="_blank" rel="noopener" aria-label="LinkedIn"><LinkedInIcon /></a>
+              <a href="mailto:chamaradilshan.dev@gmail.com" aria-label="Email"><EmailIcon /></a>
             </div>
           </div>
+
+          <form className="form-card reveal" onSubmit={handleSubmit}>
+            <div className="field">
+              <label htmlFor="cf-name">Name</label>
+              <input id="cf-name" type="text" placeholder="Your name" required />
+            </div>
+            <div className="field">
+              <label htmlFor="cf-email">Email</label>
+              <input id="cf-email" type="email" placeholder="your@email.com" required />
+            </div>
+            <div className="field">
+              <label htmlFor="cf-msg">Message</label>
+              <textarea id="cf-msg" placeholder="Tell me about your project…" required />
+            </div>
+            <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
+              {status === 'sending' ? 'Sending…' : <><span>Send Message</span> <SendIcon /></>}
+            </button>
+            {status === 'ok' && (
+              <div className="form-msg show">✓ Message sent! I'll get back to you soon.</div>
+            )}
+            {status === 'error' && (
+              <div className="form-msg show error">{errMsg}</div>
+            )}
+          </form>
         </div>
       </div>
     </section>

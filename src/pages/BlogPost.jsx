@@ -1,26 +1,38 @@
 import { useParams, Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
-import { FaArrowLeft, FaCalendarAlt, FaClock } from 'react-icons/fa'
 import { blogPosts } from '../data/blogPosts'
+
+const ArrowLeftIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M19 12H5M11 6l-6 6 6 6"/>
+  </svg>
+)
+const CalIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+  </svg>
+)
+const ClockIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+  </svg>
+)
 
 const BlogPost = () => {
   const { slug } = useParams()
-  const post = blogPosts.find((p) => p.slug === slug)
+  const post = blogPosts.find(p => p.slug === slug)
 
   if (!post) {
     return (
-      <div className="pt-24 pb-16">
-        <div className="container-custom text-center">
-          <h1 className="heading-2 mb-4">Post Not Found</h1>
-          <p className="text-dark-500 mb-8">
-            The blog post you're looking for doesn't exist.
-          </p>
-          <Link to="/blog" className="btn-primary">
-            Back to Blog
+      <div className="blog-post-page">
+        <div className="wrap" style={{ textAlign: 'center', paddingTop: '80px' }}>
+          <h1 className="section-title">Post Not Found</h1>
+          <p className="section-sub">The blog post you're looking for doesn't exist.</p>
+          <Link to="/blog" className="btn btn-primary" style={{ marginTop: '24px', display: 'inline-flex' }}>
+            <ArrowLeftIcon /> Back to Blog
           </Link>
         </div>
       </div>
@@ -28,119 +40,60 @@ const BlogPost = () => {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="pt-24 pb-16"
-    >
-      <article className="container-custom max-w-3xl">
-        {/* Back Link */}
-        <Link
-          to="/blog"
-          className="inline-flex items-center gap-2 text-dark-500 hover:text-primary-600 transition-colors mb-8"
-        >
-          <FaArrowLeft size={14} />
-          Back to Blog
+    <div className="blog-post-page">
+      <div className="wrap blog-post-wrap">
+        <Link to="/blog" className="blog-back reveal">
+          <ArrowLeftIcon /> Back to Blog
         </Link>
 
-        {/* Header */}
-        <header className="mb-8">
-          {/* Tags */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            {post.tags?.map((tag) => (
-              <span
-                key={tag}
-                className="px-3 py-1 bg-primary-50 text-primary-600 text-sm rounded-full font-medium"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          {/* Title */}
-          <h1 className="heading-1 mb-4">{post.title}</h1>
-
-          {/* Meta */}
-          <div className="flex items-center gap-4 text-dark-500">
-            <div className="flex items-center gap-2">
-              <FaCalendarAlt size={14} />
-              <span>{post.date}</span>
+        <article>
+          <header className="blog-post-header reveal">
+            <div className="bc-tags">
+              {post.tags?.map(tag => <span key={tag} className="chip">{tag}</span>)}
             </div>
-            {post.readingTime && (
-              <div className="flex items-center gap-2">
-                <FaClock size={14} />
-                <span>{post.readingTime} min read</span>
-              </div>
-            )}
+            <h1 className="blog-post-title">{post.title}</h1>
+            <div className="blog-post-meta">
+              <span><CalIcon />{post.date}</span>
+              {post.readingTime && <span><ClockIcon />{post.readingTime} min read</span>}
+            </div>
+          </header>
+
+          <div className="blog-prose reveal">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                code({ inline, className, children, ...props }) {
+                  const match = /language-(\w+)/.exec(className || '')
+                  return !inline && match ? (
+                    <SyntaxHighlighter
+                      style={oneDark}
+                      language={match[1]}
+                      PreTag="div"
+                      {...props}
+                    >
+                      {String(children).replace(/\n$/, '')}
+                    </SyntaxHighlighter>
+                  ) : (
+                    <code className="inline-code" {...props}>{children}</code>
+                  )
+                },
+                a({ children, ...props }) {
+                  return <a target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
+                },
+              }}
+            >
+              {post.content}
+            </ReactMarkdown>
           </div>
-        </header>
 
-        {/* Content */}
-        <div className="prose prose-lg prose-dark-700 max-w-none">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              code({ inline, className, children, ...props }) {
-                const match = /language-(\w+)/.exec(className || '')
-                return !inline && match ? (
-                  <SyntaxHighlighter
-                    style={oneDark}
-                    language={match[1]}
-                    PreTag="div"
-                    className="rounded-lg"
-                    {...props}
-                  >
-                    {String(children).replace(/\n$/, '')}
-                  </SyntaxHighlighter>
-                ) : (
-                  <code
-                    className="bg-dark-100 px-1.5 py-0.5 rounded text-primary-600"
-                    {...props}
-                  >
-                    {children}
-                  </code>
-                )
-              },
-              a({ children, ...props }) {
-                return (
-                  <a
-                    className="text-primary-600 hover:text-primary-700 underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    {...props}
-                  >
-                    {children}
-                  </a>
-                )
-              },
-              img({ alt, ...props }) {
-                return (
-                  <img
-                    className="rounded-lg shadow-md"
-                    alt={alt}
-                    {...props}
-                  />
-                )
-              },
-            }}
-          >
-            {post.content}
-          </ReactMarkdown>
-        </div>
-
-        {/* Footer */}
-        <footer className="mt-12 pt-8 border-t border-dark-100">
-          <Link
-            to="/blog"
-            className="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-medium"
-          >
-            <FaArrowLeft size={14} />
-            Read more articles
-          </Link>
-        </footer>
-      </article>
-    </motion.div>
+          <footer className="blog-post-footer reveal">
+            <Link to="/blog" className="blog-back">
+              <ArrowLeftIcon /> Read more articles
+            </Link>
+          </footer>
+        </article>
+      </div>
+    </div>
   )
 }
 
