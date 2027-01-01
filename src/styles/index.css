@@ -433,12 +433,12 @@ body.use-cursor, body.use-cursor a, body.use-cursor button { cursor: none; }
 }
 .proj-card:hover { border-color: var(--accent); box-shadow: 0 30px 60px -30px var(--glow); }
 .proj-cover { position: relative; aspect-ratio: 16/10; overflow: hidden; display: grid; place-items: center; background: var(--surface); }
-.proj-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform .45s var(--ease); }
+.proj-cover img { position: absolute; top: 30px; left: 0; width: 100%; height: calc(100% - 30px); object-fit: cover; object-position: top center; transition: transform .45s var(--ease); }
 .proj-card:hover .proj-cover img { transform: scale(1.04); }
 .proj-cover .glyph { font-family: var(--font-display); font-weight: 700; font-size: 3.4rem; color: #fff; mix-blend-mode: overlay; opacity: .9; }
-.proj-cover .winbar { position: absolute; top: 0; left: 0; right: 0; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: rgba(0,0,0,.18); z-index: 1; }
+.proj-cover .winbar { position: absolute; top: 0; left: 0; right: 0; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #151c33; border-bottom: 1px solid var(--border); z-index: 1; }
 .proj-cover .winbar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.55); display: block; }
-.proj-cover .featured { position: absolute; top: 38px; right: 12px; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.5); padding: 4px 9px; border-radius: 6px; z-index: 1; }
+.proj-cover .featured { position: absolute; top: 4px; right: 8px; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,.12); padding: 2px 9px; border-radius: 6px; z-index: 1; }
 .proj-body { padding: 22px 22px 24px; display: flex; flex-direction: column; flex: 1; }
 .proj-body h3 { font-size: 1.22rem; margin-bottom: 10px; transition: color .3s; }
 .proj-card:hover .proj-body h3 { color: var(--accent); }
@@ -697,12 +697,12 @@ html.js-anim .split .ch { transform: translateY(110%); opacity: 0; }
 .modal-scroll:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
 .modal-progress { position: absolute; top: 0; left: 0; height: 3px; z-index: 6; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .1s linear; }
 
-.md-cover { position: relative; height: clamp(180px, 30vh, 280px); display: grid; place-items: center; overflow: hidden; background: var(--surface); }
-.md-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.md-cover .winbar { position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: rgba(0,0,0,.2); z-index: 1; }
+.md-cover { position: relative; height: calc(34px + clamp(180px, 30vh, 280px)); display: grid; place-items: center; overflow: hidden; background: var(--surface); }
+.md-cover img { position: absolute; top: 34px; left: 0; width: 100%; height: calc(100% - 34px); object-fit: cover; object-position: top center; }
+.md-cover .winbar { position: absolute; top: 0; left: 0; right: 0; height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #151c33; border-bottom: 1px solid var(--border); z-index: 1; }
 .md-cover .winbar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.55); }
 .md-cover .glyph { font-family: var(--font-display); font-weight: 700; font-size: 4.4rem; color: #fff; mix-blend-mode: overlay; }
-.md-cover .featured { position: absolute; top: 44px; left: 18px; font-family: var(--font-mono); font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(0,0,0,.5); padding: 5px 11px; border-radius: 7px; z-index: 1; }
+.md-cover .featured { position: absolute; top: 5px; left: 72px; font-family: var(--font-mono); font-size: .64rem; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,.12); padding: 2px 11px; border-radius: 7px; z-index: 1; }
 .md-content { padding: clamp(24px, 3.4vw, 40px); }
 .md-meta { display: flex; flex-wrap: wrap; gap: 18px; font-family: var(--font-mono); font-size: .76rem; color: var(--muted); margin-bottom: 14px; }
 .md-meta b { color: var(--accent); font-weight: 600; }
