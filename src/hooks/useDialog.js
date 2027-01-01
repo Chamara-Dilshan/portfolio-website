@@ -17,27 +17,37 @@ const useDialog = ({ panelRef, initialFocusRef, onClose }) => {
   }, [initialFocusRef])
 
   useEffect(() => {
+    let goingBack = false
+
+    const focusEdge = last => {
+      const items = panelRef.current.querySelectorAll(FOCUSABLE)
+      items[last ? items.length - 1 : 0].focus()
+    }
+
     const onKey = e => {
       if (e.key === 'Escape') return onClose()
       if (e.key !== 'Tab' || !panelRef.current) return
+      goingBack = e.shiftKey
 
       const items = panelRef.current.querySelectorAll(FOCUSABLE)
-      const first = items[0]
-      const last = items[items.length - 1]
-      const active = document.activeElement
-      if (!panelRef.current.contains(active)) {
+      const edge = items[goingBack ? 0 : items.length - 1]
+      if (document.activeElement === edge || !panelRef.current.contains(document.activeElement)) {
         e.preventDefault()
-        first.focus()
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault()
-        first.focus()
+        focusEdge(goingBack)
       }
     }
+
+    // Safari skips links when tabbing, so focus can leave without reaching the last item
+    const onFocusIn = e => {
+      if (panelRef.current && !panelRef.current.contains(e.target)) focusEdge(goingBack)
+    }
+
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('focusin', onFocusIn)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('focusin', onFocusIn)
+    }
   }, [panelRef, onClose])
 }
 
