@@ -98,7 +98,7 @@ Or place in `public/` and reference as `/my-image.jpg`.
 
 ### Contact Form
 
-The form posts to `api/contact.js`, a Vercel function that sends the message with Gmail. Set these in Vercel (Settings → Environment Variables), then redeploy:
+The contact form and the **Request CV** popup post to `api/contact.js`, a Vercel function that sends them to you with Gmail. To share your CV, reply to the request and attach it. Set these in Vercel (Settings → Environment Variables), then redeploy:
 
 | Variable | Value |
 |----------|-------|

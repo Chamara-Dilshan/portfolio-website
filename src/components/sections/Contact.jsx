@@ -1,4 +1,8 @@
-import { useState } from 'react'
+import { useEffect } from 'react'
+import { EMAIL } from '../../data/contact'
+import useMailForm from '../../hooks/useMailForm'
+import { FormError, TrapField } from '../ui/MailFormParts'
+import { RequestCvButton } from '../ui/RequestCv'
 
 const EmailIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -26,56 +30,14 @@ const LinkedInIcon = () => (
   </svg>
 )
 
-const EMAIL = 'chamaradilshan.dev@gmail.com'
+const Contact = ({ onRequestCv }) => {
+  const { status, setStatus, errMsg, handleSubmit } = useMailForm('message')
 
-/* Sends the message, or throws an error whose text is safe to show to visitors */
-const sendMessage = async data => {
-  let res
-  try {
-    res = await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-  } catch {
-    throw new Error("Couldn't connect. Please check your internet and try again.")
-  }
-  // A crash or timeout on the server can return a web page instead of JSON
-  const json = await res.json().catch(() => null)
-  if (!res.ok || !json?.ok) {
-    throw new Error(json?.error || 'Something went wrong. Please try again in a minute.')
-  }
-}
-
-const Contact = () => {
-  const [status, setStatus] = useState('idle') // idle | sending | ok | error
-  const [errMsg, setErrMsg] = useState('')
-
-  const handleSubmit = async e => {
-    e.preventDefault()
-    const form = e.target
-    const data = {
-      name: form['cf-name'].value.trim(),
-      email: form['cf-email'].value.trim(),
-      message: form['cf-msg'].value.trim(),
-      // Spam checks, see api/contact.js
-      website: form['cf-website'].value,
-      elapsed: Math.round(performance.now()), // time since the page opened
-    }
-
-    setStatus('sending')
-    setErrMsg('')
-
-    try {
-      await sendMessage(data)
-      setStatus('ok')
-      form.reset()
-      setTimeout(() => setStatus('idle'), 7000)
-    } catch (err) {
-      setErrMsg(err.message)
-      setStatus('error')
-    }
-  }
+  useEffect(() => {
+    if (status !== 'ok') return
+    const t = setTimeout(() => setStatus('idle'), 7000)
+    return () => clearTimeout(t)
+  }, [status, setStatus])
 
   return (
     <section id="contact" className="section">
@@ -106,6 +68,10 @@ const Contact = () => {
             <div className="contact-note">
               I'm currently available for freelance work and full-time opportunities. If you have a project that needs a creative, dependable engineer — I'd love to hear about it.
             </div>
+            <div className="contact-cv">
+              <span>Hiring? I'm happy to share my CV.</span>
+              <RequestCvButton onClick={onRequestCv} />
+            </div>
             <div className="socials reveal" style={{ marginTop: '24px' }}>
               <a href="https://github.com/Chamara-Dilshan" target="_blank" rel="noopener" aria-label="GitHub"><GitHubIcon /></a>
               <a href="https://linkedin.com/in/chamara-dilshan" target="_blank" rel="noopener" aria-label="LinkedIn"><LinkedInIcon /></a>
@@ -116,32 +82,24 @@ const Contact = () => {
           <form className="form-card reveal" onSubmit={handleSubmit}>
             <div className="field">
               <label htmlFor="cf-name">Name</label>
-              <input id="cf-name" type="text" placeholder="Your name" maxLength={100} autoComplete="name" required />
+              <input id="cf-name" name="name" type="text" placeholder="Your name" maxLength={100} autoComplete="name" required />
             </div>
             <div className="field">
               <label htmlFor="cf-email">Email</label>
-              <input id="cf-email" type="email" placeholder="your@email.com" maxLength={254} autoComplete="email" required />
+              <input id="cf-email" name="email" type="email" placeholder="your@email.com" maxLength={254} autoComplete="email" required />
             </div>
             <div className="field">
               <label htmlFor="cf-msg">Message</label>
-              <textarea id="cf-msg" placeholder="Tell me about your project…" maxLength={5000} required />
+              <textarea id="cf-msg" name="message" placeholder="Tell me about your project…" maxLength={5000} required />
             </div>
-            {/* Hidden from people; bots that fill in every field give themselves away */}
-            <div className="field-trap" aria-hidden="true">
-              <label htmlFor="cf-website">Leave this empty</label>
-              <input id="cf-website" type="text" tabIndex={-1} autoComplete="off" />
-            </div>
+            <TrapField id="cf-website" />
             <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
               {status === 'sending' ? 'Sending…' : <><span>Send Message</span> <SendIcon /></>}
             </button>
             {status === 'ok' && (
               <div className="form-msg show" role="status">✓ Message sent! I'll get back to you soon.</div>
             )}
-            {status === 'error' && (
-              <div className="form-msg show error" role="alert">
-                {errMsg} You can also email me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
-              </div>
-            )}
+            {status === 'error' && <FormError>{errMsg}</FormError>}
           </form>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Hero from '../components/sections/Hero'
 import About from '../components/sections/About'
@@ -9,9 +9,13 @@ import Contact from '../components/sections/Contact'
 import Journey from '../components/sections/Journey'
 import Metrics from '../components/sections/Metrics'
 import Marquee from '../components/ui/Marquee'
+import { RequestCvModal } from '../components/ui/RequestCv'
 
 const Home = () => {
   const { hash } = useLocation()
+  const [cvOpen, setCvOpen] = useState(false)
+  const openCv = useCallback(() => setCvOpen(true), [])
+  const closeCv = useCallback(() => setCvOpen(false), [])
 
   useEffect(() => {
     if (!hash) return
@@ -26,7 +30,7 @@ const Home = () => {
 
   return (
     <>
-      <Hero />
+      <Hero onRequestCv={openCv} />
       <Marquee />
       <About />
       <Metrics />
@@ -34,7 +38,8 @@ const Home = () => {
       <Projects />
       <Services />
       <Skills />
-      <Contact />
+      <Contact onRequestCv={openCv} />
+      {cvOpen && <RequestCvModal onClose={closeCv} />}
     </>
   )
 }

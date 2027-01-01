@@ -1,5 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { projects } from '../../data/projects'
+import useDialog from '../../hooks/useDialog'
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -33,42 +34,7 @@ const Modal = ({ project, onClose }) => {
   const panelRef = useRef(null)
   const closeRef = useRef(null)
 
-  useEffect(() => {
-    document.body.classList.add('modal-open')
-    return () => document.body.classList.remove('modal-open')
-  }, [])
-
-  // Move focus into the dialog on open, and back to the card's button on close
-  useEffect(() => {
-    const opener = document.activeElement
-    closeRef.current?.focus({ preventScroll: true })
-    return () => opener?.focus?.({ preventScroll: true })
-  }, [])
-
-  useEffect(() => {
-    const onKey = e => {
-      if (e.key === 'Escape') return onClose()
-      if (e.key !== 'Tab' || !panelRef.current) return
-
-      // Keep Tab inside the dialog
-      const items = panelRef.current.querySelectorAll('button, a[href], [tabindex="0"]')
-      const first = items[0]
-      const last = items[items.length - 1]
-      const active = document.activeElement
-      if (!panelRef.current.contains(active)) {
-        e.preventDefault()
-        first.focus()
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useDialog({ panelRef, initialFocusRef: closeRef, onClose })
 
   const handleScroll = e => {
     const el = e.target
