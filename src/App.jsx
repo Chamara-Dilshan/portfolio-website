@@ -8,6 +8,10 @@ import NotFound from './pages/NotFound'
 import Preloader from './components/ui/Preloader'
 import ScrollToTop from './components/ui/ScrollToTop'
 
+/* Turn off Prism's automatic page scan before it loads with BlogPost. Otherwise it
+   can overwrite rendered code blocks with "[object Object]", depending on timing. */
+window.Prism = { ...window.Prism, manual: true }
+
 /* Loaded on demand: the markdown renderer and code highlighter are large */
 const BlogPost = lazy(() => import('./pages/BlogPost'))
 
