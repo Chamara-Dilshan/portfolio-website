@@ -603,10 +603,12 @@ html.js-anim .sk-grid.entering .sk-item { opacity: 0; transform: translateY(16px
 .field input::placeholder, .field textarea::placeholder { color: var(--muted); }
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .14); }
 .field textarea { min-height: 130px; resize: vertical; }
+.field-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .form-card .btn-primary { width: 100%; justify-content: center; }
 .form-msg { margin-top: 14px; font-size: .88rem; color: #2fd47e; font-family: var(--font-mono); opacity: 0; transition: opacity .3s; }
 .form-msg.show { opacity: 1; }
 .form-msg.error { color: #f87171; }
+.form-msg.error a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
 
 /* ============================================================
    FOOTER
