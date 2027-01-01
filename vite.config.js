@@ -1,9 +1,35 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
+import { blogPosts } from './src/data/blogPosts.js'
+
+const SITE_URL = 'https://chamaradilshan.vercel.app'
+
+/* Writes sitemap.xml at build time, so new blog posts are added automatically */
+const sitemap = () => ({
+  name: 'sitemap',
+  apply: 'build',
+  generateBundle() {
+    const pages = [
+      { url: '/' },
+      { url: '/blog' },
+      ...blogPosts.map(p => ({
+        url: `/blog/${p.slug}`,
+        lastmod: new Date(`${p.date} UTC`).toISOString().slice(0, 10),
+      })),
+    ]
+    const entries = pages.map(({ url, lastmod }) =>
+      `  <url><loc>${SITE_URL}${url}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`)
+    this.emitFile({
+      type: 'asset',
+      fileName: 'sitemap.xml',
+      source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`,
+    })
+  },
+})
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), sitemap()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
