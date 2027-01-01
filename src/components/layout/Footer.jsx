@@ -23,7 +23,7 @@ const Footer = () => (
   <footer className="footer">
     <div className="wrap footer-inner">
       <div className="copy">
-        &copy; 2026 Chamara Dilshan. All rights reserved.
+        &copy; {new Date().getFullYear()} Chamara Dilshan. All rights reserved.
         <small>Designed &amp; built with care.</small>
       </div>
       <div className="socials">
