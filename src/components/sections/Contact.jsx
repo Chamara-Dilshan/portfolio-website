@@ -26,6 +26,27 @@ const LinkedInIcon = () => (
   </svg>
 )
 
+const EMAIL = 'chamaradilshan.dev@gmail.com'
+
+/* Sends the message, or throws an error whose text is safe to show to visitors */
+const sendMessage = async data => {
+  let res
+  try {
+    res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+  } catch {
+    throw new Error("Couldn't connect. Please check your internet and try again.")
+  }
+  // A crash or timeout on the server can return a web page instead of JSON
+  const json = await res.json().catch(() => null)
+  if (!res.ok || !json?.ok) {
+    throw new Error(json?.error || 'Something went wrong. Please try again in a minute.')
+  }
+}
+
 const Contact = () => {
   const [status, setStatus] = useState('idle') // idle | sending | ok | error
   const [errMsg, setErrMsg] = useState('')
@@ -37,19 +58,16 @@ const Contact = () => {
       name: form['cf-name'].value.trim(),
       email: form['cf-email'].value.trim(),
       message: form['cf-msg'].value.trim(),
+      // Spam checks, see api/contact.js
+      website: form['cf-website'].value,
+      elapsed: Math.round(performance.now()), // time since the page opened
     }
 
     setStatus('sending')
     setErrMsg('')
 
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      })
-      const json = await res.json()
-      if (!res.ok) throw new Error(json.error || 'Something went wrong.')
+      await sendMessage(data)
       setStatus('ok')
       form.reset()
       setTimeout(() => setStatus('idle'), 7000)
@@ -75,7 +93,7 @@ const Contact = () => {
               <span className="ico a"><EmailIcon /></span>
               <div>
                 <div className="lbl">Email</div>
-                <a className="val" href="mailto:chamaradilshan.dev@gmail.com">chamaradilshan.dev@<wbr />gmail.com</a>
+                <a className="val" href={`mailto:${EMAIL}`}>chamaradilshan.dev@<wbr />gmail.com</a>
               </div>
             </div>
             <div className="contact-item">
@@ -91,7 +109,7 @@ const Contact = () => {
             <div className="socials reveal" style={{ marginTop: '24px' }}>
               <a href="https://github.com/Chamara-Dilshan" target="_blank" rel="noopener" aria-label="GitHub"><GitHubIcon /></a>
               <a href="https://linkedin.com/in/chamara-dilshan" target="_blank" rel="noopener" aria-label="LinkedIn"><LinkedInIcon /></a>
-              <a href="mailto:chamaradilshan.dev@gmail.com" aria-label="Email"><EmailIcon /></a>
+              <a href={`mailto:${EMAIL}`} aria-label="Email"><EmailIcon /></a>
             </div>
           </div>
 
@@ -108,14 +126,21 @@ const Contact = () => {
               <label htmlFor="cf-msg">Message</label>
               <textarea id="cf-msg" placeholder="Tell me about your project…" maxLength={5000} required />
             </div>
+            {/* Hidden from people; bots that fill in every field give themselves away */}
+            <div className="field-trap" aria-hidden="true">
+              <label htmlFor="cf-website">Leave this empty</label>
+              <input id="cf-website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
             <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
               {status === 'sending' ? 'Sending…' : <><span>Send Message</span> <SendIcon /></>}
             </button>
             {status === 'ok' && (
-              <div className="form-msg show">✓ Message sent! I'll get back to you soon.</div>
+              <div className="form-msg show" role="status">✓ Message sent! I'll get back to you soon.</div>
             )}
             {status === 'error' && (
-              <div className="form-msg show error">{errMsg}</div>
+              <div className="form-msg show error" role="alert">
+                {errMsg} You can also email me at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+              </div>
             )}
           </form>
         </div>

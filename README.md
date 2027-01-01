@@ -8,7 +8,7 @@ A modern minimalist portfolio website built with React + Vite, featuring section
 |------------|---------|
 | Vite | Build tool with fast HMR |
 | React 18 | UI framework |
-| React Router v6 | Client-side routing |
+| React Router v7 | Client-side routing |
 | Tailwind CSS | Utility-first styling |
 | Framer Motion | Animations & transitions |
 | React Hook Form | Form handling & validation |
@@ -96,24 +96,17 @@ import myImage from '@assets/images/my-image.jpg';
 ```
 Or place in `public/` and reference as `/my-image.jpg`.
 
-### Contact Form Integration
+### Contact Form
 
-The form currently logs to console. Integrate with a service:
+The form posts to `api/contact.js`, a Vercel function that sends the message with Gmail. Set these in Vercel (Settings → Environment Variables), then redeploy:
 
-**Formspree:**
-```javascript
-await fetch('https://formspree.io/f/YOUR_ID', {
-  method: 'POST',
-  body: JSON.stringify(data),
-  headers: { 'Content-Type': 'application/json' },
-});
-```
+| Variable | Value |
+|----------|-------|
+| `SMTP_USER` | Gmail address that sends and receives the messages |
+| `SMTP_PASS` | Gmail app password |
+| `EMAIL_FROM` | Same Gmail address |
 
-**EmailJS:**
-```javascript
-import emailjs from '@emailjs/browser';
-emailjs.send('SERVICE_ID', 'TEMPLATE_ID', data, 'PUBLIC_KEY');
-```
+`npm run dev` doesn't run `api/`, so the form shows an error locally.
 
 ## Deployment
 

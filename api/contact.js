@@ -3,6 +3,25 @@ import nodemailer from 'nodemailer'
 // Keep in step with the maxLength values in src/components/sections/Contact.jsx
 const LIMITS = { name: 100, email: 254, message: 5000 }
 
+// Spam limits. They stop simple bots, not a determined person.
+const MIN_FILL_MS = 3000 // nobody fills in the form faster than this
+const MAX_PER_WINDOW = 5 // messages one visitor can send...
+const WINDOW_MS = 10 * 60 * 1000 // ...every 10 minutes
+
+// Kept in memory, so the count restarts whenever Vercel starts a new copy of this function
+const recent = new Map()
+
+const isOverLimit = ip => {
+  const now = Date.now()
+  for (const [key, times] of recent) {
+    if (now - times[times.length - 1] > WINDOW_MS) recent.delete(key)
+  }
+  const times = (recent.get(ip) ?? []).filter(t => now - t < WINDOW_MS)
+  if (times.length >= MAX_PER_WINDOW) return true
+  recent.set(ip, [...times, now])
+  return false
+}
+
 const clean = value => (typeof value === 'string' ? value.trim() : '')
 
 const escapeHtml = text =>
@@ -25,6 +44,19 @@ export default async function handler(req, res) {
   }
   if (!/^[^\s@<>",;:]+@[^\s@<>",;:]+\.[^\s@<>",;:]+$/.test(email)) {
     return res.status(400).json({ error: 'Please enter a valid email address.' })
+  }
+
+  // "website" is hidden from people, so only a bot fills it in. Bots that skip the
+  // page and post straight here don't send "elapsed" at all.
+  const elapsed = req.body?.elapsed
+  if (clean(req.body?.website) || typeof elapsed !== 'number') {
+    return res.status(400).json({ error: "Your message couldn't be sent. Please refresh the page and try again." })
+  }
+  if (elapsed < MIN_FILL_MS) {
+    return res.status(400).json({ error: 'That was very quick! Please wait a few seconds and send it again.' })
+  }
+  if (isOverLimit(req.headers['x-real-ip'] ?? 'unknown')) {
+    return res.status(429).json({ error: "You've sent several messages already. Please wait 10 minutes and try again." })
   }
 
   // Everything a visitor typed must be escaped before it goes into the HTML email
@@ -71,6 +103,6 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true })
   } catch (err) {
     console.error('Mail error:', err)
-    return res.status(500).json({ error: 'Failed to send email. Please try again.' })
+    return res.status(500).json({ error: "Your message couldn't be sent. Please try again in a minute." })
   }
 }
