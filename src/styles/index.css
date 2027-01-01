@@ -589,7 +589,9 @@ html.js-anim .sk-grid.entering .sk-item { opacity: 0; transform: translateY(16px
 .contact-item .ico.b { background: var(--surface-solid); border: 1px solid var(--border); color: var(--accent); }
 .contact-item .ico svg { width: 22px; height: 22px; }
 .contact-item .lbl { font-family: var(--font-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.contact-item .val { font-weight: 600; color: var(--ink); }
+.contact-item .val { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.contact-item a.val { transition: color .25s; }
+.contact-item a.val:hover { color: var(--accent); }
 .contact-note { margin-top: 24px; padding: 20px; border-radius: var(--radius-sm); background: var(--chip-bg); border: 1px solid var(--border); color: var(--ink-soft); font-size: .95rem; }
 
 .form-card { padding: clamp(24px, 3vw, 36px); border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }

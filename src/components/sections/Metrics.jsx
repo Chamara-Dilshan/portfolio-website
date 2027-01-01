@@ -1,10 +1,13 @@
 import { useEffect, useRef } from 'react'
+import { projects } from '../../data/projects'
+import { services } from '../../data/services'
+import { allSkills, skillCategories } from '../../data/skills'
 
 const metrics = [
-  { count: 8, suffix: '+', label: 'Projects Built' },
-  { count: 26, suffix: '+', label: 'Technologies' },
-  { count: 6, suffix: '', label: 'Skill Areas' },
-  { count: 4, suffix: '', label: 'Service Areas' },
+  { count: projects.length, suffix: '+', label: 'Projects Built' },
+  { count: allSkills.length, suffix: '+', label: 'Technologies' },
+  { count: skillCategories.length, suffix: '', label: 'Skill Areas' },
+  { count: services.length, suffix: '', label: 'Service Areas' },
 ]
 
 const CountUp = ({ target, suffix }) => {

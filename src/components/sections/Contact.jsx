@@ -75,7 +75,7 @@ const Contact = () => {
               <span className="ico a"><EmailIcon /></span>
               <div>
                 <div className="lbl">Email</div>
-                <div className="val">chamaradilshan.dev@gmail.com</div>
+                <a className="val" href="mailto:chamaradilshan.dev@gmail.com">chamaradilshan.dev@<wbr />gmail.com</a>
               </div>
             </div>
             <div className="contact-item">
@@ -98,15 +98,15 @@ const Contact = () => {
           <form className="form-card reveal" onSubmit={handleSubmit}>
             <div className="field">
               <label htmlFor="cf-name">Name</label>
-              <input id="cf-name" type="text" placeholder="Your name" required />
+              <input id="cf-name" type="text" placeholder="Your name" maxLength={100} autoComplete="name" required />
             </div>
             <div className="field">
               <label htmlFor="cf-email">Email</label>
-              <input id="cf-email" type="email" placeholder="your@email.com" required />
+              <input id="cf-email" type="email" placeholder="your@email.com" maxLength={254} autoComplete="email" required />
             </div>
             <div className="field">
               <label htmlFor="cf-msg">Message</label>
-              <textarea id="cf-msg" placeholder="Tell me about your project…" required />
+              <textarea id="cf-msg" placeholder="Tell me about your project…" maxLength={5000} required />
             </div>
             <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
               {status === 'sending' ? 'Sending…' : <><span>Send Message</span> <SendIcon /></>}

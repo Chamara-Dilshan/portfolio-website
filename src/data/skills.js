@@ -1,11 +1,11 @@
 export const skillCategories = [
   {
     name: 'Languages',
-    items: ['C', 'Java', 'JavaScript', 'TypeScript'],
+    items: ['C', 'Java', 'JavaScript', 'TypeScript', 'Python'],
   },
   {
     name: 'Frontend',
-    items: ['HTML5', 'CSS3', 'React.js', 'Next.js'],
+    items: ['HTML5', 'CSS3', 'React.js', 'Next.js', 'Tailwind CSS'],
   },
   {
     name: 'Backend',
@@ -13,7 +13,11 @@ export const skillCategories = [
   },
   {
     name: 'Databases',
-    items: ['MySQL', 'MongoDB', 'PostgreSQL'],
+    items: ['MySQL', 'MongoDB', 'PostgreSQL', 'Redis', 'Prisma ORM'],
+  },
+  {
+    name: 'AI',
+    items: ['TensorFlow', 'OpenAI API'],
   },
   {
     name: 'Cloud & DevOps',
