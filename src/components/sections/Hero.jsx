@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { RequestCvButton } from '../ui/RequestCv'
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -6,7 +7,7 @@ const ArrowIcon = () => (
   </svg>
 )
 
-const Hero = () => {
+const Hero = ({ onRequestCv }) => {
   const canvasRef = useRef(null)
   const heroRef = useRef(null)
   const typeRef = useRef(null)
@@ -176,6 +177,7 @@ const Hero = () => {
           <a href="#contact" className="btn btn-ghost" onClick={e => { e.preventDefault(); document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' }) }}>
             Get In Touch
           </a>
+          <RequestCvButton onClick={onRequestCv} />
           <span className="status-pill" style={{ marginLeft: '6px' }}>
             <span className="status-dot" />
             Available for opportunities
