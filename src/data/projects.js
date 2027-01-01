@@ -10,10 +10,10 @@ export const projects = [
     title: 'PrimeWear — Multi-Vendor E-Commerce',
     desc: 'A full-stack e-commerce platform where vendors sell through an admin-controlled marketplace with secure payments.',
     overview: 'PrimeWear is a multi-vendor marketplace that lets independent sellers list and manage their own storefronts under a single admin-governed platform. It handles the full commerce lifecycle — catalog, cart, checkout, payments, and order tracking — with role-based dashboards for buyers, vendors, and administrators.',
-    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma ORM', 'Tailwind CSS', 'Stripe', 'NextAuth', 'Zod'],
+    tech: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma ORM', 'Tailwind CSS', 'PayHere', 'JWT', 'Redis', 'Zod'],
     highlights: [
       'Vendor onboarding with isolated, self-managed storefronts',
-      'Secure checkout and split payments via Stripe',
+      'PayHere checkout with escrow, so vendors are paid after delivery',
       'Admin moderation, analytics, and payout management',
       'Type-safe data layer with Prisma + Zod validation',
     ],
@@ -89,7 +89,7 @@ export const projects = [
     title: 'POS System',
     desc: 'A comprehensive point-of-sale system with inventory management, sales tracking, and reporting.',
     overview: 'An end-to-end point-of-sale solution for retail businesses, covering checkout, inventory, and reporting. It keeps stock counts accurate in real time and surfaces sales insights that help owners make better decisions.',
-    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'Chart.js'],
+    tech: ['React', 'Cloudflare Workers', 'Hono', 'Cloudflare D1', 'Firebase Auth', 'Tailwind CSS'],
     highlights: [
       'Real-time inventory and stock management',
       'Sales tracking with visual reporting dashboards',
