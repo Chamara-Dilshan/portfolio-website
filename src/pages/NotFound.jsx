@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import usePageMeta from '../hooks/usePageMeta'
 
 const NotFound = () => {
-  usePageMeta('Page not found')
+  usePageMeta('Page not found', undefined, { noindex: true })
 
   return (
     <div className="notfound-page">

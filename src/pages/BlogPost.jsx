@@ -25,7 +25,7 @@ const ClockIcon = () => (
 const BlogPost = () => {
   const { slug } = useParams()
   const post = blogPosts.find(p => p.slug === slug)
-  usePageMeta(post?.title ?? 'Post not found', post?.excerpt)
+  usePageMeta(post?.title ?? 'Post not found', post?.excerpt, { noindex: !post })
 
   if (!post) {
     return (
