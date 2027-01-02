@@ -45,7 +45,7 @@ const Contact = ({ onRequestCv }) => {
         <div className="section-head center reveal">
           <span className="eyebrow">Say hello</span>
           <h2 className="section-title">Get In <span className="grad">Touch</span></h2>
-          <p className="section-sub">Have a project in mind or want to collaborate? I'm always open to discussing new opportunities.</p>
+          <p className="section-sub">Have a project in mind or want to collaborate? I'm always happy to talk.</p>
         </div>
 
         <div className="contact-grid">
@@ -66,10 +66,10 @@ const Contact = ({ onRequestCv }) => {
               </div>
             </div>
             <div className="contact-note">
-              I'm currently available for freelance work and full-time opportunities. If you have a project that needs a creative, dependable engineer — I'd love to hear about it.
+              I'm open to interesting projects and conversations. If you're building something that needs a creative, dependable engineer, I'd love to hear about it.
             </div>
             <div className="contact-cv">
-              <span>Hiring? I'm happy to share my CV.</span>
+              <span>Want to know more about my work?</span>
               <RequestCvButton onClick={onRequestCv} />
             </div>
             <div className="socials reveal" style={{ marginTop: '24px' }}>

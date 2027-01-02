@@ -148,7 +148,7 @@ const Hero = ({ onRequestCv }) => {
       <div className="seal" aria-hidden="true">
         <svg viewBox="0 0 100 100">
           <defs><path id="sealPath" d="M50,50 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0" /></defs>
-          <text><textPath href="#sealPath" startOffset="0">AVAILABLE FOR WORK • OPEN TO OPPORTUNITIES • </textPath></text>
+          <text><textPath href="#sealPath" startOffset="0">OPEN TO INTERESTING PROJECTS • LET'S TALK • </textPath></text>
         </svg>
         <span className="seal-core">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -180,7 +180,7 @@ const Hero = ({ onRequestCv }) => {
           <RequestCvButton onClick={onRequestCv} />
           <span className="status-pill" style={{ marginLeft: '6px' }}>
             <span className="status-dot" />
-            Available for opportunities
+            Open to interesting projects
           </span>
         </div>
       </div>

@@ -42,10 +42,10 @@ const journey = [
     tags: ['Python', 'TensorFlow', 'OpenAI API', 'Automation'],
   },
   {
-    when: 'Available Now',
-    title: 'Open to New Opportunities',
-    org: 'Full-time roles & freelance projects',
-    desc: "I'm currently available for new challenges. If you're looking for a dependable engineer to help build something great, let's talk.",
+    when: "What's Next",
+    title: 'Open to Interesting Projects',
+    org: 'Projects & conversations',
+    desc: "I enjoy good ideas and hard problems. If you have one in mind, let's talk.",
     tags: [],
   },
 ]
