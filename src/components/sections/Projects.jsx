@@ -75,16 +75,20 @@ const Modal = ({ project, onClose }) => {
                   <li key={i}><CheckIcon /><span>{h}</span></li>
                 ))}
               </ul>
-              <div className="md-actions">
-                <a className="btn btn-primary" href={project.githubUrl} target="_blank" rel="noopener">
-                  View Source <GitIcon />
-                </a>
-                {project.liveUrl && (
-                  <a className="btn btn-ghost" href={project.liveUrl} target="_blank" rel="noopener">
-                    Live Demo <ExtIcon />
-                  </a>
-                )}
-              </div>
+              {(project.githubUrl || project.liveUrl) && (
+                <div className="md-actions">
+                  {project.githubUrl && (
+                    <a className="btn btn-primary" href={project.githubUrl} target="_blank" rel="noopener">
+                      View Source <GitIcon />
+                    </a>
+                  )}
+                  {project.liveUrl && (
+                    <a className="btn btn-ghost" href={project.liveUrl} target="_blank" rel="noopener">
+                      Live Demo <ExtIcon />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>

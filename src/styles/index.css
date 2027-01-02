@@ -22,6 +22,13 @@ ul { list-style: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 /* ============================================================
+   FONTS — served from this site, so pages never wait for Google
+   ============================================================ */
+@font-face { font-family: 'Space Grotesk'; src: url('../assets/fonts/space-grotesk.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('../assets/fonts/plus-jakarta-sans.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../assets/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 100 800; font-display: swap; }
+
+/* ============================================================
    DESIGN TOKENS
    ============================================================ */
 :root {
@@ -172,9 +179,22 @@ body.use-cursor, body.use-cursor a, body.use-cursor button { cursor: none; }
 .orb-1 { width: 46vw; height: 46vw; left: -12vw; top: -10vw; background: radial-gradient(circle, var(--accent), transparent 68%); }
 .orb-2 { width: 40vw; height: 40vw; right: -10vw; top: 8vh; background: radial-gradient(circle, var(--accent-2), transparent 68%); }
 .orb-3 { width: 38vw; height: 38vw; left: 30vw; top: 70vh; background: radial-gradient(circle, var(--accent), transparent 70%); opacity: .35; }
-[data-motion="dynamic"] .orb-1 { animation: drift1 22s var(--ease) infinite alternate; }
-[data-motion="dynamic"] .orb-2 { animation: drift2 26s var(--ease) infinite alternate; }
-[data-motion="dynamic"] .orb-3 { animation: drift1 30s var(--ease) infinite alternate; }
+/* Still on phones and tablets: moving large blurred shapes is slow there and drains the battery */
+@media (hover: hover) and (min-width: 901px) {
+  [data-motion="dynamic"] .orb-1 { animation: drift1 22s var(--ease) infinite alternate; }
+  [data-motion="dynamic"] .orb-2 { animation: drift2 26s var(--ease) infinite alternate; }
+  [data-motion="dynamic"] .orb-3 { animation: drift1 30s var(--ease) infinite alternate; }
+}
+/* Same soft glow on phones without the blur, which is redrawn every time the hero dots move */
+@media (max-width: 480px) {
+  .orb { filter: none; background: none; }
+  .orb::before { content: ''; position: absolute; inset: -110px; }
+  .orb-1 { opacity: .103; }
+  .orb-2 { opacity: .08; }
+  .orb-3 { opacity: .049; }
+  .orb-1::before, .orb-3::before { background: radial-gradient(closest-side, var(--accent), transparent); }
+  .orb-2::before { background: radial-gradient(closest-side, var(--accent-2), transparent); }
+}
 @keyframes drift1 { to { transform: translate(8vw, 10vh) scale(1.15); } }
 @keyframes drift2 { to { transform: translate(-9vw, 6vh) scale(1.1); } }
 

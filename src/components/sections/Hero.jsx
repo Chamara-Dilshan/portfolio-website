@@ -82,9 +82,16 @@ const Hero = ({ onRequestCv }) => {
       mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top
     })
     hero.addEventListener('pointerleave', () => { mouse.x = -999; mouse.y = -999 })
-    frame()
+
+    // Draw only while the hero is on screen
+    const visible = new IntersectionObserver(entries => {
+      cancelAnimationFrame(raf)
+      if (entries[entries.length - 1].isIntersecting) frame()
+    })
+    visible.observe(hero)
 
     return () => {
+      visible.disconnect()
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
     }

@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
+import { pageTitle } from '../data/site'
 import usePageMeta from '../hooks/usePageMeta'
 
 const NotFound = () => {
-  usePageMeta('Page not found', undefined, { noindex: true })
+  usePageMeta({ title: pageTitle('Page not found'), noindex: true })
 
   return (
     <div className="notfound-page">

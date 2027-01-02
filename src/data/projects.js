@@ -58,7 +58,7 @@ export const projects = [
       'Unified team inbox with conversation routing',
     ],
     liveUrl: 'https://whatsapp-chatbot-dashboard-liart.vercel.app',
-    githubUrl: 'https://github.com/Chamara-Dilshan',
+    githubUrl: 'https://github.com/Chamara-Dilshan/whatsapp-chatbot',
   },
   {
     id: 4,
@@ -153,6 +153,6 @@ export const projects = [
       'Containerized deployment with Docker',
     ],
     liveUrl: null,
-    githubUrl: 'https://github.com/Chamara-Dilshan',
+    githubUrl: null, // hides "View Source"
   },
 ]
