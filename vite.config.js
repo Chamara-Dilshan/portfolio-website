@@ -2,8 +2,47 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import { blogPosts } from './src/data/blogPosts.js'
+import { BLOG, HOME, SITE_URL, postMeta } from './src/data/site.js'
 
-const SITE_URL = 'https://chamaradilshan.vercel.app'
+const escapeAttr = text =>
+  text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+/* Fills in the title, description and link preview tags of index.html for one page */
+const setMeta = (html, { path, title, description, shareDescription = description, type = 'website' }) => {
+  const tags = {
+    'name="description"': description,
+    'property="og:type"': type,
+    'property="og:url"': SITE_URL + path,
+    'property="og:title"': title,
+    'property="og:description"': shareDescription,
+    'name="twitter:url"': SITE_URL + path,
+    'name="twitter:title"': title,
+    'name="twitter:description"': shareDescription,
+  }
+  const replaceOnce = (text, pattern, value) => {
+    if (!pattern.test(text)) throw new Error(`index.html is missing ${pattern}`)
+    return text.replace(pattern, () => value)
+  }
+  return Object.entries(tags).reduce(
+    (text, [tag, value]) =>
+      replaceOnce(text, new RegExp(`<meta ${tag} content="[^"]*" />`), `<meta ${tag} content="${escapeAttr(value)}" />`),
+    replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escapeAttr(title)}</title>`),
+  )
+}
+
+/* LinkedIn, WhatsApp and others read the HTML without running the app, so each blog
+   page gets its own HTML file with its own title and description */
+const pageMeta = () => ({
+  name: 'page-meta',
+  enforce: 'post',
+  transformIndexHtml: html => setMeta(html, HOME),
+  generateBundle(_, bundle) {
+    const html = bundle['index.html'].source
+    for (const page of [BLOG, ...blogPosts.map(postMeta)]) {
+      this.emitFile({ type: 'asset', fileName: `${page.path.slice(1)}/index.html`, source: setMeta(html, page) })
+    }
+  },
+})
 
 /* Writes sitemap.xml at build time, so new blog posts are added automatically */
 const sitemap = () => ({
@@ -29,7 +68,7 @@ const sitemap = () => ({
 })
 
 export default defineConfig({
-  plugins: [react(), sitemap()],
+  plugins: [react(), sitemap(), pageMeta()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

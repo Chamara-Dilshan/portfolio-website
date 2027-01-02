@@ -14,6 +14,7 @@ import sql from 'react-syntax-highlighter/dist/esm/languages/prism/sql'
 import tsx from 'react-syntax-highlighter/dist/esm/languages/prism/tsx'
 import typescript from 'react-syntax-highlighter/dist/esm/languages/prism/typescript'
 import { blogPosts } from '../data/blogPosts'
+import { pageTitle, postMeta } from '../data/site'
 import usePageMeta from '../hooks/usePageMeta'
 
 /* Only these languages get coloured code; any other shows as plain text.
@@ -40,7 +41,7 @@ const ClockIcon = () => (
 const BlogPost = () => {
   const { slug } = useParams()
   const post = blogPosts.find(p => p.slug === slug)
-  usePageMeta(post?.title ?? 'Post not found', post?.excerpt, { noindex: !post })
+  usePageMeta(post ? postMeta(post) : { title: pageTitle('Post not found'), noindex: true })
 
   if (!post) {
     return (

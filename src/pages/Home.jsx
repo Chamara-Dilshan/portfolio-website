@@ -10,8 +10,11 @@ import Journey from '../components/sections/Journey'
 import Metrics from '../components/sections/Metrics'
 import Marquee from '../components/ui/Marquee'
 import { RequestCvModal } from '../components/ui/RequestCv'
+import { HOME } from '../data/site'
+import usePageMeta from '../hooks/usePageMeta'
 
 const Home = () => {
+  usePageMeta(HOME)
   const { hash } = useLocation()
   const [cvOpen, setCvOpen] = useState(false)
   const openCv = useCallback(() => setCvOpen(true), [])

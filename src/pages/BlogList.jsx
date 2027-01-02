@@ -1,9 +1,10 @@
 import { blogPosts } from '../data/blogPosts'
 import BlogCard from '../components/ui/BlogCard'
+import { BLOG } from '../data/site'
 import usePageMeta from '../hooks/usePageMeta'
 
 const BlogList = () => {
-  usePageMeta('Blog', 'Thoughts, tutorials, and insights about web development, programming, and technology.')
+  usePageMeta(BLOG)
 
   return (
     <div className="blog-list-page">
